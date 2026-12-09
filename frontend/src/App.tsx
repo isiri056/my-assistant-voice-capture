@@ -10,6 +10,7 @@ import { LiveTranscriptionPage } from './pages/LiveTranscriptionPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TranscriptionDetailPage } from './pages/TranscriptionDetailPage';
+import { WelcomePage } from './pages/WelcomePage';
 
 export const App: React.FC = () => {
   return (
@@ -18,8 +19,9 @@ export const App: React.FC = () => {
         <ToastProvider>
           <BrowserRouter>
             <Routes>
+              <Route path="/" element={<WelcomePage />} />
               <Route element={<DashboardLayout />}>
-                <Route path="/" element={<OverviewPage />} />
+                <Route path="/overview" element={<OverviewPage />} />
                 <Route path="/live" element={<LiveTranscriptionPage />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/favorites" element={<FavoritesPage />} />

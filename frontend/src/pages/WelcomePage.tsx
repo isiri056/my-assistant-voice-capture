@@ -16,11 +16,11 @@ export const WelcomePage: React.FC = () => {
   const [orbState, setOrbState] = useState<OrbState>('idle');
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#12150F] text-[#F2EEE4] relative overflow-hidden">
+    <div className="min-h-screen flex flex-col justify-between bg-[#060A08] text-[#F2EEE4] relative overflow-hidden">
       {/* Subtle ambient background gradients */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(120,132,90,0.16),transparent_60%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.12),transparent_58%)]"
       />
 
       {/* Top Section */}
@@ -79,7 +79,7 @@ export const WelcomePage: React.FC = () => {
           ))}
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-serif font-medium tracking-tight text-white max-w-2xl">
+        <h1 className="text-3xl sm:text-5xl font-sans font-semibold tracking-tight bg-gradient-to-b from-white via-[#ecfdf5] to-[#86efac] bg-clip-text text-transparent max-w-2xl">
           Your Voice. Your Assistant.
         </h1>
 
