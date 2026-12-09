@@ -14,12 +14,22 @@ export const SettingsPage: React.FC = () => {
   const { showToast } = useToast();
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [healthError, setHealthError] = useState(false);
   const [micDevices, setMicDevices] = useState<MediaDeviceInfo[]>([]);
   const [clearModalOpen, setClearModalOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
-    api.health().then(setHealth).catch(() => setHealth(null));
+    api
+      .health()
+      .then((res) => {
+        setHealth(res);
+        setHealthError(false);
+      })
+      .catch(() => {
+        setHealth(null);
+        setHealthError(true);
+      });
 
     if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
       navigator.mediaDevices
@@ -69,6 +79,7 @@ export const SettingsPage: React.FC = () => {
           <button
             type="button"
             role="switch"
+            aria-label="Toggle auto-detect language"
             aria-checked={settings.autoDetectLanguage}
             onClick={() => updateSettings({ autoDetectLanguage: !settings.autoDetectLanguage })}
             className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 ${
@@ -133,18 +144,53 @@ export const SettingsPage: React.FC = () => {
 
       {/* Microphone & Audio Processing Info */}
       <section className="surface-card p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Mic className="w-4 h-4 text-[#78845A]" />
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-            Microphone &amp; Audio Engine
-          </h2>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Mic className="w-4 h-4 text-[#78845A]" />
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              Microphone &amp; Audio Engine
+            </h2>
+          </div>
+          <span
+            className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+              health
+                ? 'bg-[#E7E4D8] text-[#24291E] dark:bg-[#2E3526] dark:text-[#ECE8DC]'
+                : healthError
+                ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300'
+                : 'bg-[var(--bg-card)] text-[var(--text-secondary)]'
+            }`}
+          >
+            {health ? 'Backend Online' : healthError ? 'Backend Offline' : 'Checking...'}
+          </span>
         </div>
+
+        {healthError && (
+          <p className="text-xs text-red-600 dark:text-red-400">
+            Unable to reach the FastAPI backend. Ensure the server is running on port 8000.
+          </p>
+        )}
 
         <div className="space-y-2 text-xs text-[var(--text-secondary)]">
           <div className="flex justify-between py-1 border-b border-[var(--border-color)]">
             <span>Whisper Model</span>
             <span className="font-medium text-[var(--text-primary)]">
-              {health ? `${health.whisper_model} (${health.whisper_available ? 'Ready' : 'Unavailable'})` : 'Checking...'}
+              {health
+                ? `${health.whisper_model} (${health.whisper_available ? 'Ready' : 'Unavailable'})`
+                : healthError
+                ? 'Unavailable'
+                : 'Checking...'}
+            </span>
+          </div>
+          <div className="flex justify-between py-1 border-b border-[var(--border-color)]">
+            <span>Compute Device</span>
+            <span className="font-medium uppercase text-[var(--text-primary)]">
+              {health?.whisper_device || '—'}
+            </span>
+          </div>
+          <div className="flex justify-between py-1 border-b border-[var(--border-color)]">
+            <span>Supported Languages</span>
+            <span className="font-medium text-[var(--text-primary)]">
+              {health?.supported_languages ? health.supported_languages.join(', ') : 'en, hi, kn, auto'}
             </span>
           </div>
           <div className="flex justify-between py-1 border-b border-[var(--border-color)]">

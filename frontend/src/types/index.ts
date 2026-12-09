@@ -54,5 +54,7 @@ export interface HealthResponse {
   database: string;
   whisper_available: boolean;
   whisper_model: string;
+  whisper_device?: string;
+  supported_languages?: string[];
   whisper_error?: string | null;
 }
