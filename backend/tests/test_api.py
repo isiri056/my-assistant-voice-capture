@@ -40,6 +40,8 @@ def test_health_endpoint(client: TestClient) -> None:
     assert data["database"] == "connected"
     assert "whisper_available" in data
     assert "whisper_model" in data
+    assert "whisper_device" in data
+    assert data["supported_languages"] == ["en", "hi", "kn", "auto"]
 
 
 def test_create_and_retrieve_transcription(client: TestClient) -> None:
@@ -164,3 +166,23 @@ def test_invalid_requests(client: TestClient) -> None:
         json={"title": "Bad Status", "content": "Test", "status": "unknown_state"},
     )
     assert bad_status.status_code == 422
+
+    # Non-existent favorite toggle
+    fav_not_found = client.patch("/api/transcriptions/non-existent-id-123/favorite")
+    assert fav_not_found.status_code == 404
+
+
+def test_list_transcriptions_filtering(client: TestClient) -> None:
+    client.post(
+        "/api/transcriptions",
+        json={"title": "Unique Filter Alpha", "content": "Testing q param", "language": "en", "duration": 5.0},
+    )
+    res_q = client.get("/api/transcriptions", params={"q": "Unique Filter Alpha", "language": "en"})
+    assert res_q.status_code == 200
+    data_q = res_q.json()
+    assert data_q["total"] >= 1
+    assert any(item["title"] == "Unique Filter Alpha" for item in data_q["items"])
+
+    res_search = client.get("/api/transcriptions", params={"search": "Unique Filter Alpha"})
+    assert res_search.status_code == 200
+    assert res_search.json()["total"] >= 1

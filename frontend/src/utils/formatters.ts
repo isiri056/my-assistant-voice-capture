@@ -1,4 +1,4 @@
-import { TranscriptSegment } from '../types';
+import type { TranscriptSegment } from '../types';
 
 export const SUPPORTED_LANGUAGES = [
   { code: 'auto', label: 'Auto Detect' },
