@@ -6,7 +6,7 @@ import {
   TranscriptionStats,
 } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -38,8 +38,12 @@ export function getWebSocketUrl(language: string): string {
   if (explicitWs) {
     return `${explicitWs.replace(/\/$/, '')}/ws/transcribe?language=${encodeURIComponent(language)}`;
   }
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/ws/transcribe?language=${encodeURIComponent(language)}`;
+  const apiUrl = import.meta.env.VITE_API_URL as string | undefined;
+  if (apiUrl) {
+    const derivedWs = apiUrl.replace(/\/$/, '').replace(/^https:/, 'wss:').replace(/^http:/, 'ws:');
+    return `${derivedWs}/ws/transcribe?language=${encodeURIComponent(language)}`;
+  }
+  return `ws://localhost:8000/ws/transcribe?language=${encodeURIComponent(language)}`;
 }
 
 export const api = {
