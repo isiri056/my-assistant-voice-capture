@@ -18,12 +18,20 @@ FINALIZE_SAMPLES = int(SAMPLE_RATE * 3.5)
 OVERLAP_SAMPLES = int(SAMPLE_RATE * 0.4)
 PAUSE_SILENCE_SAMPLES = int(SAMPLE_RATE * 0.7)
 MAX_BUFFER_SAMPLES = int(SAMPLE_RATE * 30)
+VALID_WS_LANGUAGES = {"en", "hi", "kn", "auto"}
+
+
+def normalize_language(lang: Optional[str]) -> str:
+    if not lang:
+        return "auto"
+    cleaned = lang.strip().lower()
+    return cleaned if cleaned in VALID_WS_LANGUAGES else "auto"
 
 
 @ws_router.websocket("/ws/transcribe")
 async def websocket_transcribe(websocket: WebSocket) -> None:
     await websocket.accept()
-    language: Optional[str] = websocket.query_params.get("language", "auto")
+    language: str = normalize_language(websocket.query_params.get("language", "auto"))
     logger.info("[WebSocket] Connected (language=%s)", language)
 
     whisper_ok, whisper_err = whisper_engine.get_status()
@@ -220,6 +228,8 @@ async def websocket_transcribe(websocket: WebSocket) -> None:
                 raw_bytes = message["bytes"]
                 if len(raw_bytes) < 2:
                     continue
+                if len(raw_bytes) % 2 != 0:
+                    raw_bytes = raw_bytes[:-1]
                 pcm_int16 = np.frombuffer(raw_bytes, dtype=np.int16)
                 pcm_float32 = pcm_int16.astype(np.float32) / 32768.0
                 pending_audio = np.concatenate([pending_audio, pcm_float32])
@@ -249,11 +259,21 @@ async def websocket_transcribe(websocket: WebSocket) -> None:
                 try:
                     payload = json.loads(message["text"])
                 except json.JSONDecodeError:
+                    await websocket.send_json(
+                        {
+                            "type": "error",
+                            "code": "INVALID_JSON",
+                            "message": "Malformed JSON control message.",
+                        }
+                    )
+                    continue
+
+                if not isinstance(payload, dict):
                     continue
 
                 msg_type = payload.get("type")
                 if msg_type == "config":
-                    language = payload.get("language", "auto")
+                    language = normalize_language(payload.get("language"))
                     await websocket.send_json(
                         {"type": "status", "status": "configured", "language": language}
                     )

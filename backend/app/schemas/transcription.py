@@ -77,4 +77,6 @@ class HealthResponse(BaseModel):
     database: str
     whisper_available: bool
     whisper_model: str
+    whisper_device: str
+    supported_languages: List[str]
     whisper_error: Optional[str] = None

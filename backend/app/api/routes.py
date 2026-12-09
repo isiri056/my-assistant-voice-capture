@@ -30,6 +30,8 @@ def health_check() -> HealthResponse:
         database="connected" if db_ok else "disconnected",
         whisper_available=whisper_ok,
         whisper_model=settings.WHISPER_MODEL_SIZE,
+        whisper_device=settings.WHISPER_DEVICE,
+        supported_languages=["en", "hi", "kn", "auto"],
         whisper_error=whisper_err,
     )
 
@@ -66,6 +68,7 @@ def list_transcriptions(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=12, ge=1, le=100),
     search: Optional[str] = Query(default=None),
+    q: Optional[str] = Query(default=None, description="Alias for search"),
     language: Optional[str] = Query(default=None),
     date_from: Optional[datetime] = Query(default=None),
     date_to: Optional[datetime] = Query(default=None),
@@ -77,7 +80,7 @@ def list_transcriptions(
         db=db,
         page=page,
         page_size=page_size,
-        search=search,
+        search=search or q,
         language=language,
         date_from=date_from,
         date_to=date_to,
