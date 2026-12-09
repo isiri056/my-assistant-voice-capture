@@ -310,6 +310,8 @@ export const LiveTranscriptionPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setDiagOpen((o) => !o)}
+          aria-expanded={diagOpen}
+          aria-label="Toggle connection diagnostics"
           className="w-full px-5 py-3 flex items-center justify-between text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <span>Connection Diagnostics</span>

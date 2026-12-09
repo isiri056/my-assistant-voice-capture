@@ -20,8 +20,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Voxora API",
-    description="Real-Time Multilingual Transcription Studio API powered by FastAPI and Faster-Whisper",
+    title="My Assistant API",
+    description="Voice Capture Studio API powered by FastAPI and Faster-Whisper",
     version="1.0.0",
     lifespan=lifespan,
 )
