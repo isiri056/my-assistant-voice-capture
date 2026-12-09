@@ -22,7 +22,7 @@ import { api } from '../services/api';
 import { HealthResponse } from '../types';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/overview', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/live', label: 'Live Transcription', icon: Mic, end: false },
   { to: '/history', label: 'Transcription History', icon: History, end: false },
   { to: '/favorites', label: 'Favorites', icon: Star, end: false },
@@ -30,7 +30,7 @@ const NAV_ITEMS = [
 ];
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Overview',
+  '/overview': 'Overview',
   '/live': 'Live Transcription',
   '/history': 'Transcription History',
   '/favorites': 'Favorites',
